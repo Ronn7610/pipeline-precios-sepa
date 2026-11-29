@@ -3,7 +3,16 @@ on: workflow_dispatch
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      URL: "https://datos.produccion.gob.ar/dataset/6f47ec76-d1ce-4e34-a7e1-621fe9b1d0b5/resource/91bc072a-4726-44a1-85ec-4a8467aad27e/download/sepa_viernes.zip"
     steps:
-      - name: HEAD al zip de SEPA
+      - name: GET con User-Agent por defecto
         run: |
-          curl -I -L --max-time 60 "https://datos.produccion.gob.ar/dataset/6f47ec76-d1ce-4e34-a7e1-621fe9b1d0b5/resource/91bc072a-4726-44a1-85ec-4a8467aad27e/download/sepa_viernes.zip"
+          curl -sS -L --max-time 60 -r 0-1023 -o /tmp/b1.bin -w "HTTP %{http_code}\n" "$URL" || true
+      - name: GET con User-Agent de navegador
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          curl -sS -L --max-time 60 -A "$UA" -H "Accept: */*" -r 0-1023 \
+            -o /tmp/b2.bin -D /tmp/h2.txt -w "HTTP %{http_code}\n" "$URL" || true
+          echo "--- headers ---"; head -15 /tmp/h2.txt
+          echo "--- primeros bytes ---"; head -c 600 /tmp/b2.bin | cat -v
