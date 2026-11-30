@@ -13,6 +13,17 @@
 
 # COMMAND ----------
 
+# MAGIC %sql
+# MAGIC
+# MAGIC --Creando el catalog, schema y volume
+# MAGIC
+# MAGIC CREATE CATALOG IF NOT EXISTS precios_sepa;
+# MAGIC CREATE SCHEMA IF NOT EXISTS precios_sepa.sepa;
+# MAGIC CREATE VOLUME IF NOT EXISTS precios_sepa.sepa.raw;
+# MAGIC
+
+# COMMAND ----------
+
 # 1) PARAMETROS (pueden sobreescribirse desde un Job)
 dbutils.widgets.text("catalogo", "precios_sepa", "Catálogo")
 dbutils.widgets.text("raw_path", "/Volumes/precios_sepa/sepa/raw", "Ruta del Volume (landing)")
