@@ -1,0 +1,200 @@
+2026-11-29 16:44:28,091 ERROR No se encontro la canasta (canasta.csv). Copiá canasta_candidata.csv como canasta.csv.
+2026-11-29 16:49:01,678 INFO Destino: (local) | provincias: ['AR-C', 'AR-B'] | canasta: 500 EAN
+2026-11-29 16:49:01,678 INFO === Dia: viernes | fecha de datos esperada: 2026-11-27 ===
+2026-11-29 16:49:02,015 INFO Last-Modified (hora Argentina): 2026-11-27 13:19:42
+2026-11-29 16:50:56,855 INFO Descargado 322.6 MB en 115 s (2.8 MB/s)
+2026-11-29 16:50:56,859 INFO Fecha de los datos (carpeta del zip): 2026-11-27
+2026-11-29 16:50:56,859 INFO Zips de comercios: 16
+2026-11-29 16:50:56,903 INFO [1/16] sepa_1_comercio-sepa-23_2026-11-27_09-05-10.zip -> 902 filas de precios conservadas
+2026-11-29 16:51:04,839 INFO [2/16] sepa_2_comercio-sepa-11_2026-11-27_01-05-08.zip -> 17,000 filas de precios conservadas
+2026-11-29 16:51:04,848 INFO [3/16] sepa_2_comercio-sepa-6_2026-11-27_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 16:51:04,849 WARNING [4/16] OMITIDO (vacio): 2026-11-27/sepa_2_comercio-sepa-36_2026-11-27_01-05-08.zip
+2026-11-29 16:51:07,344 INFO [5/16] sepa_1_comercio-sepa-13_2026-11-27_09-05-10.zip -> 37,996 filas de precios conservadas
+2026-11-29 16:51:07,385 INFO [6/16] sepa_1_comercio-sepa-3_2026-11-27_09-05-10.zip -> 1,015 filas de precios conservadas
+2026-11-29 16:51:07,399 INFO [7/16] sepa_1_comercio-sepa-4_2026-11-27_09-05-10.zip -> 29 filas de precios conservadas
+2026-11-29 16:51:10,566 INFO [8/16] sepa_1_comercio-sepa-12_2026-11-27_09-05-10.zip -> 48,775 filas de precios conservadas
+2026-11-29 16:51:25,158 INFO [9/16] sepa_2_comercio-sepa-10_2026-11-27_01-05-08.zip -> 244,106 filas de precios conservadas
+2026-11-29 16:51:25,279 INFO [10/16] sepa_1_comercio-sepa-47_2026-11-27_09-05-10.zip -> 1,095 filas de precios conservadas
+2026-11-29 16:51:25,287 INFO [11/16] sepa_1_comercio-sepa-20_2026-11-27_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 16:51:44,169 INFO [12/16] sepa_1_comercio-sepa-15_2026-11-27_09-05-10.zip -> 418,815 filas de precios conservadas
+2026-11-29 16:51:44,340 INFO [13/16] sepa_1_comercio-sepa-21_2026-11-27_09-05-10.zip -> 4,261 filas de precios conservadas
+2026-11-29 16:51:44,347 INFO [14/16] sepa_1_comercio-sepa-8_2026-11-27_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 16:51:44,354 INFO [15/16] sepa_2_comercio-sepa-5_2026-11-27_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 16:51:47,575 INFO [16/16] sepa_2_comercio-sepa-2_2026-11-27_01-05-08.zip -> 9,638 filas de precios conservadas
+2026-11-29 16:51:47,578 INFO Resumen: 15 zips OK, 1 omitidos, 0 con error | 783,632 filas de precios conservadas
+2026-11-29 16:51:47,604 INFO Codigos por dia: {'viernes': 0}
+2026-11-29 17:31:32,847 INFO Destino: /Volumes/precios_sepa/sepa/raw | provincias: ['AR-C', 'AR-B'] | canasta: 500 EAN
+2026-11-29 17:31:34,481 INFO === Dia: viernes | fecha de datos esperada: 2026-11-27 ===
+2026-11-29 17:31:34,773 INFO Last-Modified (hora Argentina): 2026-11-27 13:19:42
+2026-11-29 17:32:27,579 INFO Descargado 322.6 MB en 53 s (6.1 MB/s)
+2026-11-29 17:32:27,586 INFO Fecha de los datos (carpeta del zip): 2026-11-27
+2026-11-29 17:32:27,586 INFO Zips de comercios: 16
+2026-11-29 17:32:30,783 INFO [1/16] sepa_1_comercio-sepa-23_2026-11-27_09-05-10.zip -> 902 filas de precios conservadas
+2026-11-29 17:32:42,877 INFO [2/16] sepa_2_comercio-sepa-11_2026-11-27_01-05-08.zip -> 17,000 filas de precios conservadas
+2026-11-29 17:32:43,828 INFO [3/16] sepa_2_comercio-sepa-6_2026-11-27_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 17:32:43,828 WARNING [4/16] OMITIDO (vacio): 2026-11-27/sepa_2_comercio-sepa-36_2026-11-27_01-05-08.zip
+2026-11-29 17:32:52,064 INFO [5/16] sepa_1_comercio-sepa-13_2026-11-27_09-05-10.zip -> 37,996 filas de precios conservadas
+2026-11-29 17:32:55,143 INFO [6/16] sepa_1_comercio-sepa-3_2026-11-27_09-05-10.zip -> 1,015 filas de precios conservadas
+2026-11-29 17:32:58,177 INFO [7/16] sepa_1_comercio-sepa-4_2026-11-27_09-05-10.zip -> 29 filas de precios conservadas
+2026-11-29 17:33:05,207 INFO [8/16] sepa_1_comercio-sepa-12_2026-11-27_09-05-10.zip -> 48,775 filas de precios conservadas
+2026-11-29 17:33:38,186 INFO [9/16] sepa_2_comercio-sepa-10_2026-11-27_01-05-08.zip -> 244,106 filas de precios conservadas
+2026-11-29 17:33:41,342 INFO [10/16] sepa_1_comercio-sepa-47_2026-11-27_09-05-10.zip -> 1,095 filas de precios conservadas
+2026-11-29 17:33:42,365 INFO [11/16] sepa_1_comercio-sepa-20_2026-11-27_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 17:34:33,180 INFO [12/16] sepa_1_comercio-sepa-15_2026-11-27_09-05-10.zip -> 418,815 filas de precios conservadas
+2026-11-29 17:34:36,671 INFO [13/16] sepa_1_comercio-sepa-21_2026-11-27_09-05-10.zip -> 4,261 filas de precios conservadas
+2026-11-29 17:34:37,664 INFO [14/16] sepa_1_comercio-sepa-8_2026-11-27_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 17:34:38,683 INFO [15/16] sepa_2_comercio-sepa-5_2026-11-27_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 17:34:46,204 INFO [16/16] sepa_2_comercio-sepa-2_2026-11-27_01-05-08.zip -> 9,638 filas de precios conservadas
+2026-11-29 17:34:47,288 INFO Resumen: 15 zips OK, 1 omitidos, 0 con error | 783,632 filas de precios conservadas
+2026-11-29 17:34:47,321 INFO Codigos por dia: {'viernes': 0}
+2026-11-29 21:25:53,295 INFO Destino: /Volumes/precios_sepa/sepa/raw | provincias: ['AR-C', 'AR-B'] | canasta: 500 EAN
+2026-11-29 21:25:54,878 INFO === Dia: lunes | fecha de datos esperada: 2026-11-23 ===
+2026-11-29 21:25:55,210 INFO Last-Modified (hora Argentina): 2026-11-23 13:18:39
+2026-11-29 21:27:04,202 INFO Descargado 329.3 MB en 69 s (4.8 MB/s)
+2026-11-29 21:27:04,209 INFO Fecha de los datos (carpeta del zip): 2026-11-23
+2026-11-29 21:27:04,209 INFO Zips de comercios: 16
+2026-11-29 21:27:07,499 INFO [1/16] sepa_1_comercio-sepa-23_2026-11-23_09-05-10.zip -> 902 filas de precios conservadas
+2026-11-29 21:27:14,738 INFO [2/16] sepa_1_comercio-sepa-12_2026-11-23_09-05-10.zip -> 48,340 filas de precios conservadas
+2026-11-29 21:27:15,873 INFO [3/16] sepa_2_comercio-sepa-6_2026-11-23_01-05-07.zip -> 0 filas de precios conservadas
+2026-11-29 21:27:17,003 INFO [4/16] sepa_1_comercio-sepa-8_2026-11-23_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 21:27:20,236 INFO [5/16] sepa_1_comercio-sepa-3_2026-11-23_09-05-10.zip -> 1,015 filas de precios conservadas
+2026-11-29 21:27:23,936 INFO [6/16] sepa_1_comercio-sepa-21_2026-11-23_09-05-10.zip -> 4,500 filas de precios conservadas
+2026-11-29 21:27:27,349 INFO [7/16] sepa_1_comercio-sepa-47_2026-11-23_09-05-10.zip -> 1,095 filas de precios conservadas
+2026-11-29 21:28:00,216 INFO [8/16] sepa_2_comercio-sepa-10_2026-11-23_01-05-07.zip -> 241,775 filas de precios conservadas
+2026-11-29 21:28:12,259 INFO [9/16] sepa_2_comercio-sepa-11_2026-11-23_01-05-07.zip -> 17,000 filas de precios conservadas
+2026-11-29 21:28:19,340 INFO [10/16] sepa_2_comercio-sepa-2_2026-11-23_01-05-07.zip -> 9,619 filas de precios conservadas
+2026-11-29 21:28:22,750 INFO [11/16] sepa_1_comercio-sepa-4_2026-11-23_09-05-10.zip -> 29 filas de precios conservadas
+2026-11-29 21:28:30,547 INFO [12/16] sepa_1_comercio-sepa-9_2026-11-23_09-05-10.zip -> 37,237 filas de precios conservadas
+2026-11-29 21:28:31,650 INFO [13/16] sepa_2_comercio-sepa-5_2026-11-23_01-05-07.zip -> 0 filas de precios conservadas
+2026-11-29 21:28:31,651 WARNING [14/16] OMITIDO (vacio): 2026-11-23/sepa_2_comercio-sepa-36_2026-11-23_01-05-07.zip
+2026-11-29 21:29:21,931 INFO [15/16] sepa_1_comercio-sepa-15_2026-11-23_09-05-10.zip -> 418,714 filas de precios conservadas
+2026-11-29 21:29:30,136 INFO [16/16] sepa_1_comercio-sepa-13_2026-11-23_09-05-10.zip -> 37,188 filas de precios conservadas
+2026-11-29 21:29:31,135 INFO Resumen: 15 zips OK, 1 omitidos, 0 con error | 817,414 filas de precios conservadas
+2026-11-29 21:29:31,166 INFO Codigos por dia: {'lunes': 0}
+2026-11-29 21:29:32,406 INFO Destino: /Volumes/precios_sepa/sepa/raw | provincias: ['AR-C', 'AR-B'] | canasta: 500 EAN
+2026-11-29 21:29:33,461 INFO === Dia: martes | fecha de datos esperada: 2026-11-24 ===
+2026-11-29 21:29:33,744 INFO Last-Modified (hora Argentina): 2026-11-24 13:19:23
+2026-11-29 21:31:28,334 INFO Descargado 324.7 MB en 115 s (2.8 MB/s)
+2026-11-29 21:31:28,337 INFO Fecha de los datos (carpeta del zip): 2026-11-24
+2026-11-29 21:31:28,338 INFO Zips de comercios: 17
+2026-11-29 21:31:29,835 INFO [1/17] sepa_2_comercio-sepa-5_2026-11-24_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 21:31:36,988 INFO [2/17] sepa_1_comercio-sepa-9_2026-11-24_09-05-10.zip -> 37,063 filas de precios conservadas
+2026-11-29 21:31:45,306 INFO [3/17] sepa_1_comercio-sepa-13_2026-11-24_09-05-10.zip -> 37,958 filas de precios conservadas
+2026-11-29 21:31:48,872 INFO [4/17] sepa_1_comercio-sepa-21_2026-11-24_09-05-10.zip -> 4,451 filas de precios conservadas
+2026-11-29 21:31:52,026 INFO [5/17] sepa_1_comercio-sepa-3_2026-11-24_09-05-10.zip -> 1,015 filas de precios conservadas
+2026-11-29 21:32:33,343 INFO [6/17] sepa_1_comercio-sepa-15_2026-11-24_09-05-10.zip -> 345,874 filas de precios conservadas
+2026-11-29 21:32:33,343 WARNING [7/17] OMITIDO (vacio): 2026-11-24/sepa_2_comercio-sepa-36_2026-11-24_01-05-08.zip
+2026-11-29 21:32:37,920 INFO [8/17] sepa_1_comercio-sepa-24_2026-11-24_09-05-10.zip -> 11,381 filas de precios conservadas
+2026-11-29 21:32:38,963 INFO [9/17] sepa_2_comercio-sepa-6_2026-11-24_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 21:32:46,125 INFO [10/17] sepa_2_comercio-sepa-2_2026-11-24_01-05-08.zip -> 9,528 filas de precios conservadas
+2026-11-29 21:32:49,191 INFO [11/17] sepa_1_comercio-sepa-47_2026-11-24_09-05-10.zip -> 1,095 filas de precios conservadas
+2026-11-29 21:33:01,511 INFO [12/17] sepa_2_comercio-sepa-11_2026-11-24_01-05-08.zip -> 17,000 filas de precios conservadas
+2026-11-29 21:33:34,169 INFO [13/17] sepa_2_comercio-sepa-10_2026-11-24_01-05-08.zip -> 241,877 filas de precios conservadas
+2026-11-29 21:33:41,377 INFO [14/17] sepa_1_comercio-sepa-12_2026-11-24_09-05-10.zip -> 48,242 filas de precios conservadas
+2026-11-29 21:33:42,347 INFO [15/17] sepa_1_comercio-sepa-8_2026-11-24_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 21:33:45,428 INFO [16/17] sepa_1_comercio-sepa-23_2026-11-24_09-05-10.zip -> 902 filas de precios conservadas
+2026-11-29 21:33:48,636 INFO [17/17] sepa_1_comercio-sepa-4_2026-11-24_09-05-10.zip -> 29 filas de precios conservadas
+2026-11-29 21:33:49,823 INFO Resumen: 16 zips OK, 1 omitidos, 0 con error | 756,415 filas de precios conservadas
+2026-11-29 21:33:49,853 INFO Codigos por dia: {'martes': 0}
+2026-11-29 21:33:51,345 INFO Destino: /Volumes/precios_sepa/sepa/raw | provincias: ['AR-C', 'AR-B'] | canasta: 500 EAN
+2026-11-29 21:33:52,513 INFO === Dia: miercoles | fecha de datos esperada: 2026-11-25 ===
+2026-11-29 21:33:52,831 INFO Last-Modified (hora Argentina): 2026-11-25 13:19:45
+2026-11-29 21:35:11,568 INFO Descargado 333.8 MB en 79 s (4.2 MB/s)
+2026-11-29 21:35:11,571 INFO Fecha de los datos (carpeta del zip): 2026-11-25
+2026-11-29 21:35:11,572 INFO Zips de comercios: 18
+2026-11-29 21:35:14,612 INFO [1/18] sepa_1_comercio-sepa-47_2026-11-25_09-05-10.zip -> 1,095 filas de precios conservadas
+2026-11-29 21:35:21,919 INFO [2/18] sepa_2_comercio-sepa-2_2026-11-25_01-05-07.zip -> 9,529 filas de precios conservadas
+2026-11-29 21:35:25,065 INFO [3/18] sepa_1_comercio-sepa-23_2026-11-25_09-05-10.zip -> 902 filas de precios conservadas
+2026-11-29 21:35:37,194 INFO [4/18] sepa_2_comercio-sepa-11_2026-11-25_01-05-07.zip -> 17,000 filas de precios conservadas
+2026-11-29 21:35:38,145 INFO [5/18] sepa_2_comercio-sepa-5_2026-11-25_01-05-07.zip -> 0 filas de precios conservadas
+2026-11-29 21:35:45,552 INFO [6/18] sepa_1_comercio-sepa-12_2026-11-25_09-05-10.zip -> 48,533 filas de precios conservadas
+2026-11-29 21:35:52,493 INFO [7/18] sepa_1_comercio-sepa-9_2026-11-25_09-05-10.zip -> 37,056 filas de precios conservadas
+2026-11-29 21:35:56,550 INFO [8/18] sepa_1_comercio-sepa-24_2026-11-25_09-05-10.zip -> 11,214 filas de precios conservadas
+2026-11-29 21:36:31,264 INFO [9/18] sepa_2_comercio-sepa-10_2026-11-25_01-05-07.zip -> 243,761 filas de precios conservadas
+2026-11-29 21:36:39,478 INFO [10/18] sepa_1_comercio-sepa-13_2026-11-25_09-05-10.zip -> 37,963 filas de precios conservadas
+2026-11-29 21:36:40,526 INFO [11/18] sepa_1_comercio-sepa-20_2026-11-25_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 21:36:43,967 INFO [12/18] sepa_1_comercio-sepa-21_2026-11-25_09-05-10.zip -> 4,423 filas de precios conservadas
+2026-11-29 21:36:45,010 INFO [13/18] sepa_1_comercio-sepa-8_2026-11-25_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 21:37:33,934 INFO [14/18] sepa_1_comercio-sepa-15_2026-11-25_09-05-10.zip -> 418,912 filas de precios conservadas
+2026-11-29 21:37:36,974 INFO [15/18] sepa_1_comercio-sepa-4_2026-11-25_09-05-10.zip -> 29 filas de precios conservadas
+2026-11-29 21:37:40,001 INFO [16/18] sepa_1_comercio-sepa-3_2026-11-25_09-05-10.zip -> 1,015 filas de precios conservadas
+2026-11-29 21:37:40,001 WARNING [17/18] OMITIDO (vacio): 2026-11-25/sepa_2_comercio-sepa-36_2026-11-25_01-05-07.zip
+2026-11-29 21:37:40,985 INFO [18/18] sepa_2_comercio-sepa-6_2026-11-25_01-05-07.zip -> 0 filas de precios conservadas
+2026-11-29 21:37:42,031 INFO Resumen: 17 zips OK, 1 omitidos, 0 con error | 831,432 filas de precios conservadas
+2026-11-29 21:37:42,061 INFO Codigos por dia: {'miercoles': 0}
+2026-11-29 21:37:43,532 INFO Destino: /Volumes/precios_sepa/sepa/raw | provincias: ['AR-C', 'AR-B'] | canasta: 500 EAN
+2026-11-29 21:37:44,617 INFO === Dia: jueves | fecha de datos esperada: 2026-11-26 ===
+2026-11-29 21:37:44,936 INFO Last-Modified (hora Argentina): 2026-11-26 13:19:36
+2026-11-29 21:39:11,473 INFO Descargado 336.2 MB en 87 s (3.9 MB/s)
+2026-11-29 21:39:11,477 INFO Fecha de los datos (carpeta del zip): 2026-11-26
+2026-11-29 21:39:11,478 INFO Zips de comercios: 18
+2026-11-29 21:39:11,478 WARNING [1/18] OMITIDO (vacio): 2026-11-26/sepa_1_comercio-sepa-36_2026-11-26_09-05-10.zip
+2026-11-29 21:39:15,635 INFO [2/18] sepa_1_comercio-sepa-24_2026-11-26_09-05-10.zip -> 11,362 filas de precios conservadas
+2026-11-29 21:39:23,635 INFO [3/18] sepa_2_comercio-sepa-2_2026-11-26_01-05-08.zip -> 9,619 filas de precios conservadas
+2026-11-29 21:40:13,820 INFO [4/18] sepa_1_comercio-sepa-15_2026-11-26_09-05-10.zip -> 418,812 filas de precios conservadas
+2026-11-29 21:40:25,781 INFO [5/18] sepa_2_comercio-sepa-11_2026-11-26_01-05-08.zip -> 17,000 filas de precios conservadas
+2026-11-29 21:40:59,213 INFO [6/18] sepa_2_comercio-sepa-10_2026-11-26_01-05-08.zip -> 244,229 filas de precios conservadas
+2026-11-29 21:41:07,535 INFO [7/18] sepa_1_comercio-sepa-13_2026-11-26_09-05-10.zip -> 37,849 filas de precios conservadas
+2026-11-29 21:41:10,648 INFO [8/18] sepa_1_comercio-sepa-4_2026-11-26_09-05-10.zip -> 29 filas de precios conservadas
+2026-11-29 21:41:13,944 INFO [9/18] sepa_1_comercio-sepa-3_2026-11-26_09-05-10.zip -> 1,015 filas de precios conservadas
+2026-11-29 21:41:14,981 INFO [10/18] sepa_2_comercio-sepa-5_2026-11-26_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 21:41:17,946 INFO [11/18] sepa_1_comercio-sepa-23_2026-11-26_09-05-10.zip -> 902 filas de precios conservadas
+2026-11-29 21:41:25,166 INFO [12/18] sepa_1_comercio-sepa-12_2026-11-26_09-05-10.zip -> 48,669 filas de precios conservadas
+2026-11-29 21:41:28,431 INFO [13/18] sepa_1_comercio-sepa-21_2026-11-26_09-05-10.zip -> 4,369 filas de precios conservadas
+2026-11-29 21:41:29,521 INFO [14/18] sepa_1_comercio-sepa-8_2026-11-26_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 21:41:32,811 INFO [15/18] sepa_1_comercio-sepa-47_2026-11-26_09-05-10.zip -> 1,095 filas de precios conservadas
+2026-11-29 21:41:33,924 INFO [16/18] sepa_2_comercio-sepa-6_2026-11-26_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 21:41:41,124 INFO [17/18] sepa_1_comercio-sepa-9_2026-11-26_09-05-10.zip -> 37,044 filas de precios conservadas
+2026-11-29 21:41:42,210 INFO [18/18] sepa_1_comercio-sepa-20_2026-11-26_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 21:41:43,374 INFO Resumen: 17 zips OK, 1 omitidos, 0 con error | 831,994 filas de precios conservadas
+2026-11-29 21:41:43,405 INFO Codigos por dia: {'jueves': 0}
+2026-11-29 21:41:44,584 INFO Destino: /Volumes/precios_sepa/sepa/raw | provincias: ['AR-C', 'AR-B'] | canasta: 500 EAN
+2026-11-29 21:41:45,670 INFO === Dia: sabado | fecha de datos esperada: 2026-11-28 ===
+2026-11-29 21:41:46,127 INFO Last-Modified (hora Argentina): 2026-11-28 13:19:08
+2026-11-29 21:42:47,108 INFO Descargado 330.6 MB en 61 s (5.4 MB/s)
+2026-11-29 21:42:47,112 INFO Fecha de los datos (carpeta del zip): 2026-11-28
+2026-11-29 21:42:47,112 INFO Zips de comercios: 17
+2026-11-29 21:43:38,682 INFO [1/17] sepa_1_comercio-sepa-15_2026-11-28_09-05-11.zip -> 418,809 filas de precios conservadas
+2026-11-29 21:43:39,882 INFO [2/17] sepa_2_comercio-sepa-6_2026-11-28_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 21:43:43,149 INFO [3/17] sepa_1_comercio-sepa-47_2026-11-28_09-05-11.zip -> 1,095 filas de precios conservadas
+2026-11-29 21:43:44,280 INFO [4/17] sepa_1_comercio-sepa-20_2026-11-28_09-05-11.zip -> 0 filas de precios conservadas
+2026-11-29 21:43:47,653 INFO [5/17] sepa_1_comercio-sepa-3_2026-11-28_09-05-11.zip -> 1,015 filas de precios conservadas
+2026-11-29 21:43:55,095 INFO [6/17] sepa_2_comercio-sepa-2_2026-11-28_01-05-08.zip -> 9,633 filas de precios conservadas
+2026-11-29 21:43:58,558 INFO [7/17] sepa_1_comercio-sepa-21_2026-11-28_09-05-11.zip -> 4,179 filas de precios conservadas
+2026-11-29 21:43:58,558 WARNING [8/17] OMITIDO (vacio): 2026-11-28/sepa_2_comercio-sepa-36_2026-11-28_01-05-08.zip
+2026-11-29 21:44:05,803 INFO [9/17] sepa_1_comercio-sepa-12_2026-11-28_09-05-11.zip -> 48,709 filas de precios conservadas
+2026-11-29 21:44:38,914 INFO [10/17] sepa_2_comercio-sepa-10_2026-11-28_01-05-08.zip -> 244,698 filas de precios conservadas
+2026-11-29 21:44:40,085 INFO [11/17] sepa_2_comercio-sepa-5_2026-11-28_01-05-08.zip -> 0 filas de precios conservadas
+2026-11-29 21:44:47,831 INFO [12/17] sepa_1_comercio-sepa-9_2026-11-28_09-05-11.zip -> 37,165 filas de precios conservadas
+2026-11-29 21:44:48,891 INFO [13/17] sepa_1_comercio-sepa-8_2026-11-28_09-05-11.zip -> 0 filas de precios conservadas
+2026-11-29 21:44:51,963 INFO [14/17] sepa_1_comercio-sepa-23_2026-11-28_09-05-11.zip -> 902 filas de precios conservadas
+2026-11-29 21:44:55,003 INFO [15/17] sepa_1_comercio-sepa-4_2026-11-28_09-05-11.zip -> 29 filas de precios conservadas
+2026-11-29 21:45:06,961 INFO [16/17] sepa_2_comercio-sepa-11_2026-11-28_01-05-08.zip -> 17,000 filas de precios conservadas
+2026-11-29 21:45:15,156 INFO [17/17] sepa_1_comercio-sepa-13_2026-11-28_09-05-11.zip -> 37,934 filas de precios conservadas
+2026-11-29 21:45:16,136 INFO Resumen: 16 zips OK, 1 omitidos, 0 con error | 821,168 filas de precios conservadas
+2026-11-29 21:45:16,163 INFO Codigos por dia: {'sabado': 0}
+2026-11-29 21:45:17,406 INFO Destino: /Volumes/precios_sepa/sepa/raw | provincias: ['AR-C', 'AR-B'] | canasta: 500 EAN
+2026-11-29 21:45:18,476 INFO === Dia: domingo | fecha de datos esperada: 2026-11-29 ===
+2026-11-29 21:45:18,773 INFO Last-Modified (hora Argentina): 2026-11-29 13:18:45
+2026-11-29 21:46:39,385 INFO Descargado 332.0 MB en 81 s (4.1 MB/s)
+2026-11-29 21:46:39,388 INFO Fecha de los datos (carpeta del zip): 2026-11-29
+2026-11-29 21:46:39,388 INFO Zips de comercios: 17
+2026-11-29 21:46:39,389 WARNING [1/17] OMITIDO (vacio): 2026-11-29/sepa_2_comercio-sepa-36_2026-11-29_01-05-07.zip
+2026-11-29 21:46:40,629 INFO [2/17] sepa_2_comercio-sepa-6_2026-11-29_01-05-07.zip -> 0 filas de precios conservadas
+2026-11-29 21:46:43,524 INFO [3/17] sepa_1_comercio-sepa-4_2026-11-29_09-05-10.zip -> 29 filas de precios conservadas
+2026-11-29 21:46:50,805 INFO [4/17] sepa_1_comercio-sepa-12_2026-11-29_09-05-10.zip -> 48,613 filas de precios conservadas
+2026-11-29 21:46:51,777 INFO [5/17] sepa_1_comercio-sepa-8_2026-11-29_09-05-10.zip -> 0 filas de precios conservadas
+2026-11-29 21:46:59,214 INFO [6/17] sepa_1_comercio-sepa-9_2026-11-29_09-05-10.zip -> 37,106 filas de precios conservadas
+2026-11-29 21:47:49,792 INFO [7/17] sepa_1_comercio-sepa-15_2026-11-29_09-05-10.zip -> 418,842 filas de precios conservadas
+2026-11-29 21:47:53,097 INFO [8/17] sepa_1_comercio-sepa-21_2026-11-29_09-05-10.zip -> 4,179 filas de precios conservadas
+2026-11-29 21:47:54,077 INFO [9/17] sepa_2_comercio-sepa-5_2026-11-29_01-05-07.zip -> 0 filas de precios conservadas
+2026-11-29 21:48:06,010 INFO [10/17] sepa_2_comercio-sepa-11_2026-11-29_01-05-07.zip -> 17,000 filas de precios conservadas
+2026-11-29 21:48:08,959 INFO [11/17] sepa_1_comercio-sepa-23_2026-11-29_09-05-10.zip -> 902 filas de precios conservadas
+2026-11-29 21:48:13,000 INFO [12/17] sepa_1_comercio-sepa-24_2026-11-29_09-05-10.zip -> 11,233 filas de precios conservadas
+2026-11-29 21:48:19,588 INFO [13/17] sepa_1_comercio-sepa-13_2026-11-29_09-05-10.zip -> 17,873 filas de precios conservadas
+2026-11-29 21:48:22,716 INFO [14/17] sepa_1_comercio-sepa-47_2026-11-29_09-05-10.zip -> 1,095 filas de precios conservadas
+2026-11-29 21:48:54,949 INFO [15/17] sepa_2_comercio-sepa-10_2026-11-29_01-05-07.zip -> 245,093 filas de precios conservadas
+2026-11-29 21:49:02,150 INFO [16/17] sepa_2_comercio-sepa-2_2026-11-29_01-05-07.zip -> 9,607 filas de precios conservadas
+2026-11-29 21:49:05,390 INFO [17/17] sepa_1_comercio-sepa-3_2026-11-29_09-05-10.zip -> 1,015 filas de precios conservadas
+2026-11-29 21:49:06,446 INFO Resumen: 16 zips OK, 1 omitidos, 0 con error | 812,587 filas de precios conservadas
+2026-11-29 21:49:06,479 INFO Codigos por dia: {'domingo': 0}

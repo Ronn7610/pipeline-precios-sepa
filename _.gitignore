@@ -1,0 +1,21 @@
+# Datos y artefactos generados por la ingesta / exploración
+salida_local/
+*.zip
+ingesta.log
+sepa_urls_log.csv
+canasta_candidata.csv
+
+# Secretos (nunca subir tokens)
+.env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
