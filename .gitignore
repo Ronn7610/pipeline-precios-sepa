@@ -4,6 +4,10 @@ salida_local/
 ingesta.log
 sepa_urls_log.csv
 canasta_candidata.csv
+sepa_analizar_alcance.py
+sepa_chequear_urls.py
+sepa_explorar_local.py
+sepa_test_descarga.py
 
 # Secretos (nunca subir tokens)
 .env
