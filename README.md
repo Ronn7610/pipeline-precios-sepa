@@ -2,7 +2,7 @@
 
 Proyecto final · Data Engineering · Databricks (Free Edition)
 
-> **Estado:** en construcción. Bronze y Silver están implementados y validados con 7 días de datos (23 al 29/11/2026). Las secciones marcadas como *(pendiente)* se completan a medida que avanza el proyecto.
+> **Estado:** en construcción. Bronze y Silver están validados con 7 días de datos (23 al 29/11/2026); Gold y el SCD2 se ejecutaron con 9 días (23/11 al 01/12/2026). Las secciones marcadas como *(pendiente)* se completan a medida que avanza el proyecto.
 
 ## 1. Objetivo
 
@@ -11,7 +11,7 @@ Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere
 ### Preguntas de negocio *(borrador, a confirmar)*
 
 - ¿Cómo evoluciona día a día el precio de la canasta en CABA y Buenos Aires?
-- ¿Qué cadena ofrece el menor precio para el mismo producto (por kg, litro o unidad)?
+- ¿Qué cadena ofrece el menor precio para el mismo producto (mismo código de barras)?
 - ¿Qué productos tuvieron la mayor variación de precio y cuánto difieren entre cadenas?
 
 ## 2. Fuente de datos
@@ -55,7 +55,7 @@ PC local (tarea programada a diario)
 | `COPY INTO` para cargar Bronze | Idempotente: no vuelve a cargar archivos ya cargados |
 | Conciliación en cada capa | Bronze vs. control de la ingesta, y Silver: filas de Bronze = filas de Silver + filas rechazadas. Si no coincide, el notebook falla |
 | Tabla `rechazados` en Silver | Los registros que incumplen reglas no se pierden: se guardan con su motivo y el registro original |
-| Precio por unidad base calculado en Silver | El precio de referencia de las cadenas viene en unidades distintas (kg, litro, "EA"); se recalcula como precio de lista / (cantidad × factor a kg, l o unidad) para poder comparar |
+| Comparar el precio de lista del mismo código de barras (no el precio por kg o litro) | Las cadenas informan cantidad y unidad de forma inconsistente: por ejemplo, 3 banderas informan `2.2` con unidad `ml` para una botella de 2,2 litros (el precio por litro sale 1000 veces más alto) y otras informan `1 unidad` para una botella de 2,25 litros. Un código de barras identifica un envase concreto, así que se compara directamente el precio de lista. El precio por unidad base se conserva en Silver solo como dato informativo |
 | Zips vacíos o corruptos | La ingesta los omite y los registra en el JSON de control; no tumban el pipeline |
 
 ## 5. Estado del proyecto
@@ -64,8 +64,8 @@ PC local (tarea programada a diario)
 - [x] Ingesta local con subida al Volume y ejecución programada
 - [x] 1. Bronze (validado con 7 días)
 - [x] 2. Silver (validado con 7 días)
-- [ ] 3. Gold (modelo dimensional y métricas)
-- [ ] 4. SCD tipo 2 (`dim_sucursal`)
+- [ ] 3. Gold (modelo dimensional hecho; métricas en revisión)
+- [x] 4. SCD tipo 2 (`dim_sucursal`): 65 sucursales con 2 versiones en 9 días
 - [ ] 5. Calidad de datos (validaciones y tabla de resultados)
 - [ ] 6. Orquestación (Job de Databricks)
 - [ ] 7. Optimización
@@ -156,7 +156,7 @@ Resultados sobre 7 días (23 al 29/11/2026): 5.654.642 filas de precios, 14.014 
 | `precio_referencia` ≤ 0 en 5.936 filas (0,10 %) y `cantidad_presentacion` ≤ 0 en 6.083 (0,11 %) | Campo → NULL | Se conserva con flag (el precio de lista es válido) |
 | `precio_lista` vacío, no numérico o ≤ 0 (hoy 0 casos) | Regla activa | Rechazado (`precio_lista_invalido`) |
 | 71 variantes de unidades de medida (`gr`, `GRM`, `ml.`, `cmq`, `cc`…) | Tabla `ref_unidad_medida` (unidad estándar y factor a kg, l o unidad) | Normalizado; 0 sin mapeo |
-| El precio de referencia de la cadena difiere del precio por unidad calculado en el 32,9 % de las filas | Se calcula `precio_por_unidad_base` | Se conservan ambos; Gold usa el calculado |
+| El precio de referencia de la cadena difiere del precio por unidad calculado en el 32,9 % de las filas; además cantidad y unidad vienen mal informadas en varias cadenas (cantidad en litros con unidad `ml`, "1 unidad" para envases de 2,25 L) | Se calcula `precio_por_unidad_base` solo como dato informativo | Se conservan ambos; Gold compara el precio de lista del mismo código de barras |
 | Comercios con datos congelados (comercio 11 desde 2017/2021 y comercio 47 desde 2025): 126.665 filas, 2,2 % | `dato_desactualizado` si pasan más de 7 días sin actualizar | Se conserva con flag; Gold lo excluye de las comparaciones |
 | Duplicados: 0 en sucursal y precio | Regla de unicidad activa | Rechazado (`clave_duplicada`) si aparecen |
 | Precios cuya sucursal no existe: 0 | Regla de integridad activa | Rechazado (`sucursal_inexistente`) |
@@ -169,5 +169,5 @@ Resultados sobre 7 días (23 al 29/11/2026): 5.654.642 filas de precios, 14.014 
 - Dos comercios aportan el 84,6 % de las filas de la canasta (27/11/2026): los precios deben compararse por cadena, no por cantidad de filas.
 - La canasta se definió por presencia en cadenas, no es una canasta básica oficial. Mejora: sumar productos de almacén por palabras clave.
 - Algunos códigos de producto vienen con ceros a la izquierda (por ejemplo, un EAN de 8 dígitos rellenado a 13). Si otra cadena informa el mismo producto con otro relleno, no se reconoce como el mismo. No se midió el alcance de este caso.
-- No se investigó la causa de cada diferencia entre el precio de referencia de la cadena y el calculado (32,9 % de las filas). Se usa el calculado por consistencia.
+- Las cantidades y unidades de medida no son confiables entre cadenas (se verificó con Coca-Cola 2,25 L, Cepita 1 L y Cindor 1 L). Por eso las métricas comparan el precio de lista del mismo código de barras y no el precio por kg o litro. Mejora: corregir la cantidad y la unidad de cada cadena con reglas específicas.
 - Cada archivo diario se reemplaza a la semana siguiente: un día que falle solo puede recuperarse durante ~7 días.

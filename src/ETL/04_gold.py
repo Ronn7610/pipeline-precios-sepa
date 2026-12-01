@@ -28,7 +28,7 @@
 # MAGIC Cuando cambia un dato de una sucursal (horarios, dirección…), **no se pisa**: se cierra la versión vieja (`fecha_fin`, `es_vigente = false`) y se inserta una versión nueva (`fecha_inicio`, `es_vigente = true`). Para saber si hubo cambio se compara un *hash* de todos los atributos versionados. Una sucursal que **no aparece** un día no se cierra (hay cadenas que no publican todos los días).
 # MAGIC
 # MAGIC ## Métricas (vistas `gold.vw_*`)
-# MAGIC Todas excluyen los comercios con datos desactualizados y usan el **precio por unidad base** (por kg, litro o unidad), que sí es comparable entre cadenas.
+# MAGIC Todas excluyen los comercios con datos desactualizados y comparan el **precio de lista del mismo producto** (mismo código de barras = mismo envase). No se usa el precio por kg/litro porque las cadenas informan cantidades y unidades de forma inconsistente (ver hallazgos de calidad).
 
 # COMMAND ----------
 
@@ -274,13 +274,15 @@ JOIN {F_}.dim_producto p ON f.sk_producto = p.sk_producto
 LEFT JOIN {F_}.dim_provincia pv ON s.provincia_codigo = pv.provincia_codigo
 """)
 
-# M0) Precio promedio por cadena, producto y día (promedio entre sus sucursales). Base de las demás métricas.
+# M0) Precio de lista promedio por cadena, producto y día (promedio entre sus sucursales). Base de las demás métricas.
+# Se compara el precio de lista del MISMO código de barras: un EAN identifica un envase concreto, así que no hace falta
+# convertir a kg/litro (esas cantidades/unidades vienen mal informadas en varias cadenas).
 spark.sql(f"""
 CREATE OR REPLACE VIEW {F_}.vw_precio_cadena_producto_dia AS
 SELECT fecha, provincia_codigo, provincia_nombre, cadena, id_producto, producto, marca, unidad_base,
-       AVG(precio_por_unidad_base) AS precio_unitario_prom, COUNT(*) AS n_sucursales
+       AVG(precio_lista) AS precio_prom, COUNT(*) AS n_sucursales
 FROM {F_}.vw_precio_detalle
-WHERE NOT comercio_desactualizado AND precio_por_unidad_base IS NOT NULL
+WHERE NOT comercio_desactualizado AND precio_lista IS NOT NULL
 GROUP BY fecha, provincia_codigo, provincia_nombre, cadena, id_producto, producto, marca, unidad_base
 """)
 
@@ -288,13 +290,13 @@ GROUP BY fecha, provincia_codigo, provincia_nombre, cadena, id_producto, product
 spark.sql(f"""
 CREATE OR REPLACE VIEW {F_}.vw_indice_precio_cadena AS
 WITH mercado AS (
-  SELECT fecha, provincia_codigo, id_producto, AVG(precio_unitario_prom) AS precio_mercado
+  SELECT fecha, provincia_codigo, id_producto, AVG(precio_prom) AS precio_mercado
   FROM {F_}.vw_precio_cadena_producto_dia
   GROUP BY fecha, provincia_codigo, id_producto
   HAVING COUNT(DISTINCT cadena) >= 3
 )
 SELECT b.fecha, b.provincia_codigo, b.provincia_nombre, b.cadena,
-       AVG(b.precio_unitario_prom / m.precio_mercado) AS indice_precio_relativo,
+       AVG(b.precio_prom / m.precio_mercado) AS indice_precio_relativo,
        COUNT(*) AS n_productos
 FROM {F_}.vw_precio_cadena_producto_dia b
 JOIN mercado m ON b.fecha = m.fecha AND b.provincia_codigo = m.provincia_codigo AND b.id_producto = m.id_producto
@@ -307,7 +309,7 @@ CREATE OR REPLACE VIEW {F_}.vw_variacion_producto AS
 WITH x AS (
   SELECT provincia_codigo, provincia_nombre, cadena, id_producto, producto,
          MIN(fecha) AS f0, MAX(fecha) AS f1,
-         MIN_BY(precio_unitario_prom, fecha) AS p0, MAX_BY(precio_unitario_prom, fecha) AS p1
+         MIN_BY(precio_prom, fecha) AS p0, MAX_BY(precio_prom, fecha) AS p1
   FROM {F_}.vw_precio_cadena_producto_dia
   GROUP BY provincia_codigo, provincia_nombre, cadena, id_producto, producto
 )
@@ -324,9 +326,9 @@ spark.sql(f"""
 CREATE OR REPLACE VIEW {F_}.vw_dispersion_producto AS
 SELECT fecha, provincia_codigo, provincia_nombre, id_producto, producto,
        COUNT(DISTINCT cadena) AS n_cadenas,
-       MIN(precio_unitario_prom) AS precio_min, MAX(precio_unitario_prom) AS precio_max,
-       MAX(precio_unitario_prom) / MIN(precio_unitario_prom) - 1 AS brecha_pct,
-       MIN_BY(cadena, precio_unitario_prom) AS cadena_mas_barata
+       MIN(precio_prom) AS precio_min, MAX(precio_prom) AS precio_max,
+       MAX(precio_prom) / MIN(precio_prom) - 1 AS brecha_pct,
+       MIN_BY(cadena, precio_prom) AS cadena_mas_barata
 FROM {F_}.vw_precio_cadena_producto_dia
 GROUP BY fecha, provincia_codigo, provincia_nombre, id_producto, producto
 HAVING COUNT(DISTINCT cadena) >= 2
