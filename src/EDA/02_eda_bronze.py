@@ -354,12 +354,22 @@ display(frescura.where("dias_sin_actualizar > 3")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 13. Hallazgos y reglas propuestas para Silver *(completar con los resultados)*
+# MAGIC ## 13. Hallazgos y reglas aplicadas en Silver
 # MAGIC
-# MAGIC | # | Hallazgo (con número) | Regla en Silver | ¿Qué pasa con el registro que no cumple? |
+# MAGIC | # | Hallazgo (con número) | Regla en Silver | ¿Qué pasa con el registro? |
 # MAGIC |---|---|---|---|
-# MAGIC | 1 | | | |
-# MAGIC | 2 | | | |
-# MAGIC | 3 | | | |
+# MAGIC | 1 | 119 de 317 filas de `comercio` (37,5 %) no son comercios: líneas "Última actualización…" y filas vacías | Solo se conservan filas con `id_comercio` e `id_bandera` numéricos | Rechazado (`no_es_comercio`); quedan 198 filas |
+# MAGIC | 2 | `comercio_version_sepa` viene en 3 formatos (`1.0`, `1`, `1.00`) | Se convierte a número | Normalizado |
+# MAGIC | 3 | Textos con espacios sobrantes y valores vacíos | `trim`; vacío pasa a NULL | Normalizado |
+# MAGIC | 4 | Provincia escrita "Buenos Aires" (7 filas) en vez de `AR-B` | Se unifica al código ISO | Normalizado |
+# MAGIC | 5 | Código postal de 8 dígitos con ceros de relleno en 6.006 filas (42,9 %) | Se conservan los 4 dígitos | Normalizado (flag `cp_valido`) |
+# MAGIC | 6 | 1 sucursal por día con coordenadas fuera de Argentina | Coordenadas pasan a NULL | Se conserva con `coord_valida = false` |
+# MAGIC | 7 | `precio_referencia` ≤ 0 en 5.936 filas (0,10 %); `cantidad_presentacion` ≤ 0 en 6.083 (0,11 %) | El campo pasa a NULL | Se conserva con flag (el precio de lista es válido) |
+# MAGIC | 8 | `precio_lista` sin valores inválidos (0 casos) | Si fuera vacío, no numérico o ≤ 0, se rechaza | Rechazado (`precio_lista_invalido`) |
+# MAGIC | 9 | 71 variantes de unidades de medida (`gr`, `GRM`, `ml.`, `cmq`, `cc`…) | Tabla `ref_unidad_medida` con unidad estándar y factor | Normalizado; 0 sin mapeo |
+# MAGIC | 10 | El precio de referencia de la cadena difiere del calculado en el 32,9 % de las filas | Se calcula `precio_por_unidad_base` | Se conservan ambos; Gold usa el calculado |
+# MAGIC | 11 | Comercios 11 y 47 con datos congelados (desde 2017, 2021 y 2025): 126.665 filas (2,2 %) | `dato_desactualizado` si pasan más de 7 días sin actualizar | Se conserva con flag; Gold lo excluye |
+# MAGIC | 12 | Duplicados: 0 en sucursal y precio. Integridad entre tablas: 0 huérfanos | Reglas de unicidad e integridad activas | Rechazado (`clave_duplicada`, `sucursal_inexistente`) si aparecen |
+# MAGIC | 13 | Cobertura diaria irregular: el comercio 24 faltó 3 de 7 días, el 9 el 27/11 y el 13 publicó la mitad de sus sucursales el 29/11 | No es regla de limpieza: se mide como cobertura en Gold | El SCD2 no cierra una versión solo porque falte un día |
 # MAGIC
-# MAGIC **Dimensión elegida para SCD tipo 2:** *(la que tenga cambios reales en la sección 7)*
+# MAGIC **Dimensión elegida para SCD tipo 2:** `dim_sucursal`. Hay cambios reales en 7 días: 60 sucursales del comercio 13 cambiaron el horario de lunes y sábado entre el 24 y el 25/11, y una sucursal del comercio 15 cambió la calle el 28/11.
