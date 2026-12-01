@@ -2,16 +2,16 @@
 
 Proyecto final · Data Engineering · Databricks (Free Edition)
 
-> **Estado:** en construcción. Las secciones marcadas como *(pendiente)* se completan a medida que avanza el proyecto.
+> **Estado:** en construcción. Bronze y Silver están implementados y validados con 7 días de datos (23 al 29/11/2026). Las secciones marcadas como *(pendiente)* se completan a medida que avanza el proyecto.
 
 ## 1. Objetivo
 
-Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere **todos los días** los precios publicados por el sistema SEPA (Sistema Electrónico de Publicidad de Precios Argentinos), los limpia, los modela dimensionalmente y los expone en un dashboard para comparar precios de una canasta fija de productos entre cadenas y en el tiempo.
+Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere **todos los días** los precios publicados por el sistema SEPA (Sistema Electrónico de Publicidad de Precios Argentinos), los limpia, los modela dimensionalmente y los expone en un dashboard para comparar los precios de una canasta fija de productos entre cadenas y a lo largo del tiempo.
 
 ### Preguntas de negocio *(borrador, a confirmar)*
 
 - ¿Cómo evoluciona día a día el precio de la canasta en CABA y Buenos Aires?
-- ¿Qué cadena ofrece el menor precio para la misma canasta?
+- ¿Qué cadena ofrece el menor precio para el mismo producto (por kg, litro o unidad)?
 - ¿Qué productos tuvieron la mayor variación de precio y cuánto difieren entre cadenas?
 
 ## 2. Fuente de datos
@@ -29,7 +29,7 @@ Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere
 *(diagrama pendiente: `docs/arquitectura.png`)*
 
 ```
-PC local (programada a diario)
+PC local (tarea programada a diario)
    └─ ingesta: descarga el zip, filtra, comprime y sube
         └─ Volume de Unity Catalog  (landing: CSV .gz + control JSON)
              └─ Job de Databricks
@@ -49,22 +49,25 @@ PC local (programada a diario)
 |---|---|
 | Recorte por provincias (CABA y Buenos Aires) | Concentran el 65,6 % de las filas de precios del 27/11/2026 |
 | Canasta fija de 500 EAN (`src/ingesta/canasta.csv`) | Los productos de mayor presencia en cadenas; permite comparar el mismo producto entre cadenas y entre días. Reduce ~13,4 M de filas a ~783 mil por día |
-| Landing en CSV comprimido (`.csv.gz`) | Ahorra espacio en el Volume (límite de 5 GB). Medido: la carpeta de un día pesa ~16 MB *(completar con el valor definitivo)* |
+| Landing en CSV comprimido (`.csv.gz`) | Ahorra espacio en el Volume (límite de 5 GB). Medido: la carpeta de un día pesa ~16 MB, unas 5 veces menos que el CSV |
+| Ingesta programada con el Programador de tareas de Windows | Cada archivo diario se reemplaza a la semana siguiente; la tarea corre después de la publicación (~13:19) |
 | Bronze con todas las columnas en STRING | Conserva la estructura original; las conversiones de tipos se hacen en Silver |
 | `COPY INTO` para cargar Bronze | Idempotente: no vuelve a cargar archivos ya cargados |
-| Conciliación Bronze vs. control de ingesta | Detecta cargas incompletas o duplicadas; si no coincide, el notebook falla |
+| Conciliación en cada capa | Bronze vs. control de la ingesta, y Silver: filas de Bronze = filas de Silver + filas rechazadas. Si no coincide, el notebook falla |
+| Tabla `rechazados` en Silver | Los registros que incumplen reglas no se pierden: se guardan con su motivo y el registro original |
+| Precio por unidad base calculado en Silver | El precio de referencia de las cadenas viene en unidades distintas (kg, litro, "EA"); se recalcula como precio de lista / (cantidad × factor a kg, l o unidad) para poder comparar |
 | Zips vacíos o corruptos | La ingesta los omite y los registra en el JSON de control; no tumban el pipeline |
 
 ## 5. Estado del proyecto
 
 - [x] Fuente elegida y viabilidad verificada
-- [x] Ingesta local con subida al Volume
-- [ ] 1. Bronze *(notebook escrito, en validación)*
-- [ ] 2. Silver
+- [x] Ingesta local con subida al Volume y ejecución programada
+- [x] 1. Bronze (validado con 7 días)
+- [x] 2. Silver (validado con 7 días)
 - [ ] 3. Gold (modelo dimensional y métricas)
-- [ ] 4. SCD tipo 2
-- [ ] 5. Calidad de datos
-- [ ] 6. Orquestación
+- [ ] 4. SCD tipo 2 (`dim_sucursal`)
+- [ ] 5. Calidad de datos (validaciones y tabla de resultados)
+- [ ] 6. Orquestación (Job de Databricks)
 - [ ] 7. Optimización
 - [ ] 8. Dashboard
 - [ ] 9. Documentación final (diagrama, modelo de datos)
@@ -94,48 +97,77 @@ $env:DATABRICKS_TOKEN="<tu-token>"
 $env:DATABRICKS_VOLUME_PATH="/Volumes/precios_sepa/sepa/raw"
 
 cd src/ingesta
-python sepa_ingesta_local.py --dia hoy            # corrida diaria
-python sepa_ingesta_local.py --dia viernes        # un día puntual
-python sepa_ingesta_local.py --sin-subir --dia hoy  # prueba local, sin subir
+python sepa_ingesta_local.py --dia hoy               # corrida diaria
+python sepa_ingesta_local.py --dia viernes           # un día puntual
+python sepa_ingesta_local.py --dia hoy --sin-subir   # prueba local, sin subir
 ```
 
 Códigos de salida: `0` OK, `1` error, `2` el archivo del día todavía no se actualizó.
+
+Para la ejecución diaria se usa el Programador de tareas de Windows (variables de entorno definidas a nivel de usuario, carpeta de inicio `src/ingesta`, hora posterior a las 13:30).
 
 ### 7.3 Procesamiento en Databricks
 
 1. Importar los notebooks de `src/ETL/` al workspace.
 2. Ejecutar `01_bronze` (carga el landing a Bronze y concilia).
-3. Silver, Gold, SCD2 y calidad: *(pendiente)*
-4. Orquestación con un Job programado: *(pendiente)*
+3. Ejecutar `03_silver` (por defecto procesa solo las fechas pendientes).
+4. Gold, SCD2 y calidad: *(pendiente)*
+5. Orquestación con un Job programado: *(pendiente)*
 
 ## 8. Estructura del repositorio
 
 ```
 pipeline-precios-sepa/
 ├── src/
-│   ├── ingesta/   # script que corre en la PC local (descarga, filtra, sube)
+│   ├── ingesta/   # script que corre en la PC local (descarga, filtra, sube) y canasta.csv
 │   ├── DDL/       # creación de schemas y tablas
-│   ├── EDA/       # exploración de la fuente y análisis de alcance
-│   └── ETL/       # notebooks Bronze, Silver, Gold, SCD2, calidad
+│   ├── EDA/       # exploración de la fuente y de Bronze (hallazgos y reglas)
+│   └── ETL/       # notebooks: 01_bronze, 03_silver, (Gold, SCD2, calidad pendientes)
 ├── docs/          # arquitectura, modelo de datos y evidencias
 ├── requirements.txt
 └── README.md
 ```
 
-## 9. Modelo de datos
+## 9. Flujo de datos por capa
+
+| Capa | Tablas | Qué hace |
+|---|---|---|
+| Landing (Volume) | `landing/<tipo>/fecha=AAAA-MM-DD/*.csv.gz`, `_control/`, `_config/` | Archivos filtrados tal como vienen, más un JSON de auditoría por corrida |
+| Bronze | `bronze.comercio`, `bronze.sucursal`, `bronze.producto`, `bronze.control_ingesta` | Datos originales (todo STRING) + fecha de los datos, archivo de origen y momento de carga |
+| Silver | `silver.comercio`, `silver.sucursal`, `silver.precio`, `silver.ref_unidad_medida`, `silver.ref_provincia`, `silver.rechazados`, `silver.control_silver` | Tipos correctos, normalización, reglas de negocio, rechazados y conciliación |
+| Gold | *(pendiente)* | Modelo dimensional y métricas |
+
+## 10. Modelo de datos
 
 *(pendiente: se completa con el diseño de Gold)*
 
-## 10. Calidad de datos: hallazgos hasta ahora
+## 11. Calidad de datos: hallazgos y reglas aplicadas en Silver
 
-- Archivos de comercio vacíos (0 bytes) dentro del zip diario.
-- Sucursales sin provincia (6,4 % de las sucursales del 27/11/2026) y un caso con la provincia escrita como texto en lugar del código ISO.
-- `productos_ean` es un indicador (1 = el código es un EAN, 0 = código interno); el código del producto está en `id_producto`.
-- Los datos están muy concentrados: dos comercios aportan el 84,6 % de las filas de la canasta del 27/11/2026.
+Resultados sobre 7 días (23 al 29/11/2026): 5.654.642 filas de precios, 14.014 sucursales-día y 317 filas de comercio. La conciliación Bronze = Silver + rechazados cierra para las tres tablas y las 7 fechas.
 
-## 11. Limitaciones y posibles mejoras
+| Hallazgo | Regla en Silver | Qué pasa con el registro |
+|---|---|---|
+| 119 de 317 filas de `comercio` (37,5 %) no son comercios: líneas "Última actualización…" y filas vacías | Solo se conservan filas con `id_comercio` e `id_bandera` numéricos | Rechazado (`no_es_comercio`); quedan 198 filas |
+| `comercio_version_sepa` en 3 formatos (`1.0`, `1`, `1.00`) | Se convierte a número | Normalizado |
+| Textos con espacios sobrantes y vacíos | `trim`; vacío → NULL | Normalizado |
+| Provincia escrita como "Buenos Aires" (7 filas) en vez de `AR-B` | Se unifica al código ISO | Normalizado |
+| Código postal con 8 dígitos y ceros de relleno en 6.006 filas (42,9 %) | Se conservan los 4 dígitos; el formato CPA también se reduce a 4 | Normalizado (flag `cp_valido`) |
+| 1 sucursal por día con coordenadas fuera de Argentina | Coordenadas → NULL | Se conserva con `coord_valida = false` |
+| `precio_referencia` ≤ 0 en 5.936 filas (0,10 %) y `cantidad_presentacion` ≤ 0 en 6.083 (0,11 %) | Campo → NULL | Se conserva con flag (el precio de lista es válido) |
+| `precio_lista` vacío, no numérico o ≤ 0 (hoy 0 casos) | Regla activa | Rechazado (`precio_lista_invalido`) |
+| 71 variantes de unidades de medida (`gr`, `GRM`, `ml.`, `cmq`, `cc`…) | Tabla `ref_unidad_medida` (unidad estándar y factor a kg, l o unidad) | Normalizado; 0 sin mapeo |
+| El precio de referencia de la cadena difiere del precio por unidad calculado en el 32,9 % de las filas | Se calcula `precio_por_unidad_base` | Se conservan ambos; Gold usa el calculado |
+| Comercios con datos congelados (comercio 11 desde 2017/2021 y comercio 47 desde 2025): 126.665 filas, 2,2 % | `dato_desactualizado` si pasan más de 7 días sin actualizar | Se conserva con flag; Gold lo excluye de las comparaciones |
+| Duplicados: 0 en sucursal y precio | Regla de unicidad activa | Rechazado (`clave_duplicada`) si aparecen |
+| Precios cuya sucursal no existe: 0 | Regla de integridad activa | Rechazado (`sucursal_inexistente`) |
+| Cobertura diaria irregular: hay cadenas que no publican algunos días (comercio 24: 3 de 7 días sin datos; comercio 9: falta el 27/11; comercio 13: la mitad de sus sucursales el 29/11) | No es una regla de limpieza: se mide como cobertura en Gold | El SCD2 no cierra una versión de sucursal solo porque falte un día |
+
+## 12. Limitaciones y posibles mejoras
 
 - La ingesta depende de que la PC local esté encendida y con internet. Mejora: moverla a una máquina o servicio siempre activo.
 - Las cuotas de cómputo de Free Edition limitan el volumen y la frecuencia.
+- Dos comercios aportan el 84,6 % de las filas de la canasta (27/11/2026): los precios deben compararse por cadena, no por cantidad de filas.
 - La canasta se definió por presencia en cadenas, no es una canasta básica oficial. Mejora: sumar productos de almacén por palabras clave.
+- Algunos códigos de producto vienen con ceros a la izquierda (por ejemplo, un EAN de 8 dígitos rellenado a 13). Si otra cadena informa el mismo producto con otro relleno, no se reconoce como el mismo. No se midió el alcance de este caso.
+- No se investigó la causa de cada diferencia entre el precio de referencia de la cadena y el calculado (32,9 % de las filas). Se usa el calculado por consistencia.
 - Cada archivo diario se reemplaza a la semana siguiente: un día que falle solo puede recuperarse durante ~7 días.
