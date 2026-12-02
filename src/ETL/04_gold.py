@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 04 · Gold — modelo dimensional, SCD tipo 2 y métricas
 # MAGIC
@@ -369,3 +373,16 @@ display(spark.sql(f"""
 
 print("M4 · Cobertura diaria (sucursales por cadena y fecha):")
 display(spark.sql(f"SELECT * FROM {GOLD}.vw_cobertura_diaria ORDER BY cadena, fecha"))
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC SELECT id_producto, id_comercio, id_bandera, descripcion, precio_lista,
+# MAGIC        cantidad_presentacion, unidad_presentacion_std,
+# MAGIC        precio_referencia, cantidad_referencia, unidad_referencia_std,
+# MAGIC        precio_por_unidad_base
+# MAGIC FROM precios_sepa.silver.precio
+# MAGIC WHERE fecha_datos = '2026-12-01'
+# MAGIC   AND id_producto IN ('7790895000997', '7791337007253', '7790895647017')
+# MAGIC QUALIFY ROW_NUMBER() OVER (PARTITION BY id_producto, id_comercio, id_bandera ORDER BY id_sucursal) = 1
+# MAGIC ORDER BY id_producto, id_comercio, id_bandera
