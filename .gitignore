@@ -8,6 +8,7 @@ sepa_analizar_alcance.py
 sepa_chequear_urls.py
 sepa_explorar_local.py
 sepa_test_descarga.py
+*.pbix
 
 # Secretos (nunca subir tokens)
 .env

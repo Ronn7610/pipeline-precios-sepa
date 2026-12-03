@@ -2,7 +2,9 @@
 
 Proyecto final · Data Engineering · Databricks (Free Edition)
 
-> **Estado:** en construcción. Bronze y Silver están validados con 7 días de datos (23 al 29/11/2026); Gold y el SCD2 se ejecutaron con 9 días (23/11 al 01/12/2026). Las secciones marcadas como *(pendiente)* se completan a medida que avanza el proyecto.
+> **Estado:** en construcción. Bronze y Silver están validados con 7 días de datos (23 al 29/11/2026); Gold, el SCD2, la calidad y la optimización se ejecutaron con 9 días (23/11 al 01/12/2026). Las secciones marcadas como *(pendiente)* se completan a medida que avanza el proyecto.
+>
+> Las cifras de este documento corresponden a la ejecución del 01/12/2026 (9 días de datos). El pipeline suma un día por día, por lo que el dashboard puede mostrar valores levemente mayores.
 
 ## 1. Objetivo
 
@@ -26,7 +28,7 @@ Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere
 
 ## 3. Arquitectura
 
-*(diagrama pendiente: `docs/arquitectura.png`)*
+![Arquitectura del pipeline](docs/arquitectura.png)
 
 ```
 PC local (tarea programada a diario)
@@ -64,13 +66,13 @@ PC local (tarea programada a diario)
 - [x] Ingesta local con subida al Volume y ejecución programada
 - [x] 1. Bronze (validado con 7 días)
 - [x] 2. Silver (validado con 7 días)
-- [ ] 3. Gold (modelo dimensional hecho; métricas en revisión)
+- [x] 3. Gold (esquema en estrella, 5 vistas de métricas; 7,2 millones de filas de hechos)
 - [x] 4. SCD tipo 2 (`dim_sucursal`): 65 sucursales con 2 versiones en 9 días
-- [ ] 5. Calidad de datos (validaciones y tabla de resultados)
-- [ ] 6. Orquestación (Job de Databricks)
-- [ ] 7. Optimización
-- [ ] 8. Dashboard
-- [ ] 9. Documentación final (diagrama, modelo de datos)
+- [x] 5. Calidad de datos: 29 reglas, 0 fallas bloqueantes y 6 alertas (`gold.calidad_resultados`)
+- [x] 6. Orquestación: Job de 5 tareas con ejecución diaria automática (15:30, hora de Buenos Aires) y notificaciones por mail; probado con una corrida exitosa, un fallo de ingesta (las tareas siguientes quedan sin ejecutar) y un fallo de calidad
+- [x] 7. Optimización: 9 archivos → 1 con `OPTIMIZE ZORDER` (ver sección 13)
+- [x] 8. Dashboard: Databricks AI/BI sobre las vistas de Gold, 4 páginas (ver sección 14)
+- [x] 9. Documentación: README, diagrama de arquitectura (`docs/arquitectura.png`) y modelo de datos (sección 10)
 
 ## 6. Requisitos
 
@@ -104,15 +106,14 @@ python sepa_ingesta_local.py --dia hoy --sin-subir   # prueba local, sin subir
 
 Códigos de salida: `0` OK, `1` error, `2` el archivo del día todavía no se actualizó.
 
-Para la ejecución diaria se usa el Programador de tareas de Windows (variables de entorno definidas a nivel de usuario, carpeta de inicio `src/ingesta`, hora posterior a las 13:30).
+Para la ejecución diaria se usa el Programador de tareas de Windows (variables de entorno definidas a nivel de usuario, carpeta de inicio `src/ingesta`, programada a las 14:30, hora de Buenos Aires, es decir, después de la publicación de las ~13:19).
 
 ### 7.3 Procesamiento en Databricks
 
 1. Importar los notebooks de `src/ETL/` al workspace.
-2. Ejecutar `01_bronze` (carga el landing a Bronze y concilia).
-3. Ejecutar `03_silver` (por defecto procesa solo las fechas pendientes).
-4. Gold, SCD2 y calidad: *(pendiente)*
-5. Orquestación con un Job programado: *(pendiente)*
+2. Ejecutar en orden: `00_verificar_landing` (comprueba que llegó la ingesta del día), `01_bronze` (carga el landing y concilia), `03_silver` (procesa las fechas pendientes), `04_gold` (dimensiones, SCD2, hechos y vistas de métricas) y `05_calidad` (validaciones; falla si se rompe una regla bloqueante).
+3. `06_optimizacion` se ejecuta una sola vez (mide y aplica `OPTIMIZE`).
+4. Orquestación: un Job con 5 tareas en serie (`00_verificar_landing` → `01_bronze` → `03_silver` → `04_gold` → `05_calidad`), serverless, con horario diario a las 15:30 (America/Argentina/Buenos_Aires), una hora después de la ingesta local, y notificaciones por mail al iniciar, al terminar bien y al fallar. Si una tarea falla, las siguientes no se ejecutan. Para mostrar un fallo se lanza con `simular_fallo = si` en la tarea de calidad.
 
 ## 8. Estructura del repositorio
 
@@ -122,7 +123,7 @@ pipeline-precios-sepa/
 │   ├── ingesta/   # script que corre en la PC local (descarga, filtra, sube) y canasta.csv
 │   ├── DDL/       # creación de schemas y tablas
 │   ├── EDA/       # exploración de la fuente y de Bronze (hallazgos y reglas)
-│   └── ETL/       # notebooks: 01_bronze, 03_silver, (Gold, SCD2, calidad pendientes)
+│   └── ETL/       # notebooks: 00_verificar_landing, 01_bronze, 03_silver, 04_gold, 05_calidad, 06_optimizacion
 ├── docs/          # arquitectura, modelo de datos y evidencias
 ├── requirements.txt
 └── README.md
@@ -135,11 +136,34 @@ pipeline-precios-sepa/
 | Landing (Volume) | `landing/<tipo>/fecha=AAAA-MM-DD/*.csv.gz`, `_control/`, `_config/` | Archivos filtrados tal como vienen, más un JSON de auditoría por corrida |
 | Bronze | `bronze.comercio`, `bronze.sucursal`, `bronze.producto`, `bronze.control_ingesta` | Datos originales (todo STRING) + fecha de los datos, archivo de origen y momento de carga |
 | Silver | `silver.comercio`, `silver.sucursal`, `silver.precio`, `silver.ref_unidad_medida`, `silver.ref_provincia`, `silver.rechazados`, `silver.control_silver` | Tipos correctos, normalización, reglas de negocio, rechazados y conciliación |
-| Gold | *(pendiente)* | Modelo dimensional y métricas |
+| Gold | `gold.dim_fecha`, `dim_provincia`, `dim_comercio`, `dim_producto`, `dim_sucursal` (SCD2), `fact_precio`, vistas `vw_*`, `calidad_resultados`, `evidencia_optimizacion` | Modelo en estrella y métricas del negocio |
 
 ## 10. Modelo de datos
 
-*(pendiente: se completa con el diseño de Gold)*
+Esquema en estrella. **Granularidad de `fact_precio`:** una fila por producto, sucursal y fecha (el precio que una sucursal informó para un producto ese día).
+
+| Tabla | Clave natural | Notas |
+|---|---|---|
+| `fact_precio` | fecha + sucursal + producto | Medidas: `precio_lista`, `precio_promo1`, `precio_promo2`, `tiene_promo`, `comercio_desactualizado` |
+| `dim_fecha` | fecha | Calendario con día de la semana y fin de semana |
+| `dim_comercio` | `id_comercio` + `id_bandera` | La cadena; último valor conocido (tipo 1) |
+| `dim_producto` | código de barras sin ceros a la izquierda | 500 productos de la canasta (tipo 1) |
+| `dim_provincia` | código ISO | Referencia de las 24 jurisdicciones |
+| `dim_sucursal` | `id_comercio` + `id_bandera` + `id_sucursal` | **SCD tipo 2** |
+
+**Claves sustituta:** número calculado con `xxhash64` a partir de la clave natural (en `dim_sucursal`, también de la fecha de inicio de la versión). Es determinístico, por lo que una dimensión se puede reconstruir sin romper las claves de la tabla de hechos.
+
+**SCD tipo 2 en `dim_sucursal`:** cada versión tiene `sk_sucursal`, `fecha_inicio`, `fecha_fin` y `es_vigente`. Cuando cambia un atributo versionado (horarios, dirección, nombre, tipo, barrio, localidad, provincia o código postal) se cierra la versión anterior y se crea una nueva. Una sucursal que no aparece un día no se cierra. Ejemplo real: la sucursal 13/1/1 cambió su horario de lunes de `08:30 a 20:30` a `08:30 a 21:00`; la versión vieja rige del 23 al 24/11/2026 y la nueva desde el 25/11. Hay 65 sucursales con 2 versiones en 9 días.
+
+**Métricas** (vistas de `gold`, comparan el precio de lista del mismo código de barras y excluyen comercios con datos desactualizados):
+
+| Vista | Pregunta | Cómo se calcula |
+|---|---|---|
+| `vw_indice_precio_cadena` | ¿Qué cadena es más barata? | Precio de la cadena ÷ precio promedio del mercado para cada producto (con 3 o más cadenas); se promedia por cadena. 1,00 = promedio |
+| `vw_precio_cadena_producto_dia` | ¿Cómo evoluciona el precio? | Precio de lista promedio de la cadena entre sus sucursales, por día |
+| `vw_variacion_producto` | ¿Qué productos variaron más? | Precio del último día ÷ precio del primer día − 1, por cadena, promediado entre cadenas |
+| `vw_dispersion_producto` | ¿Cuánto difieren entre cadenas? | Precio máximo ÷ precio mínimo − 1 |
+| `vw_cobertura_diaria` | ¿Qué cadenas publicaron cada día? | Sucursales y precios por cadena y fecha, con ceros en las ausencias |
 
 ## 11. Calidad de datos: hallazgos y reglas aplicadas en Silver
 
@@ -162,7 +186,46 @@ Resultados sobre 7 días (23 al 29/11/2026): 5.654.642 filas de precios, 14.014 
 | Precios cuya sucursal no existe: 0 | Regla de integridad activa | Rechazado (`sucursal_inexistente`) |
 | Cobertura diaria irregular: hay cadenas que no publican algunos días (comercio 24: 3 de 7 días sin datos; comercio 9: falta el 27/11; comercio 13: la mitad de sus sucursales el 29/11) | No es una regla de limpieza: se mide como cobertura en Gold | El SCD2 no cierra una versión de sucursal solo porque falte un día |
 
-## 12. Limitaciones y posibles mejoras
+## 12. Validaciones de calidad (`05_calidad`)
+
+29 reglas sobre Bronze, Silver y Gold: nulos, unicidad, tipos, rangos, integridad entre tablas, validez del SCD2, frescura y cobertura. Cada ejecución se guarda en `gold.calidad_resultados` (la última se ve en `gold.vw_calidad_ultima_ejecucion`).
+
+- **Bloqueantes:** si se incumplen, el resultado es `FALLA` y el notebook se corta (dentro del Job, la tarea queda en rojo).
+- **Advertencias:** el resultado es `ALERTA`; se informa y el pipeline sigue.
+- Resultado del 02/12/2026: 23 reglas OK, 6 alertas y ninguna falla. Las alertas son esperadas: precios de referencia (0,11 %) y cantidades (0,11 %) inválidos, comercios con datos congelados (162.855 filas, 2,25 %), 9 coordenadas fuera de Argentina, 90 códigos postales no normalizables (0,5 %) y 10 ausencias de cadenas sobre 189 combinaciones cadena/día.
+- Registros rechazados en Silver: 153 filas de `comercio` (`no_es_comercio`). Se guardan en `silver.rechazados` con su motivo y el registro original.
+- Con el parámetro `simular_fallo = si` se fuerza una falla para mostrar cómo se ve en el Job.
+
+## 13. Optimización
+
+La tabla real `fact_precio` ocupa un solo archivo de ~30 MB porque la primera carga escribió los 9 días juntos, así que `OPTIMIZE` no encontró nada que compactar. Para mostrar el caso de producción (una carga por día) se midió una copia cargada día por día:
+
+| Etapa | Archivos | Tamaño | Evolución de un producto | Precios de un producto en un día |
+|---|---|---|---|---|
+| Antes de `OPTIMIZE` | 9 | 32,3 MB | 916 ms | 643 ms |
+| Después de `OPTIMIZE ZORDER BY (sk_producto, fecha_datos)` | 1 | 31,8 MB | 719 ms | 583 ms |
+
+La compactación (9 → 1 archivo) es el efecto claro. La consulta de evolución de un producto mejora un 22 %, por encima del ruido medido en una corrida sin cambios (entre -3,5 % y +1,7 %); la de precios de un producto en un día mejora un 9 %, apenas por encima de ese ruido. Con ~30 MB el tiempo está dominado por costos fijos, así que el efecto debería crecer con el historial. Decisiones: no particionar (pocos MB por día), activar `optimizeWrite` y `autoCompact` en la tabla real y ejecutar `VACUUM`.
+
+## 14. Dashboard
+
+Dashboard de Databricks AI/BI («Precios SEPA · CABA y Buenos Aires») conectado a las vistas de `precios_sepa.gold`. Cada visual lee una vista: no hay joins ni relaciones entre tablas. Los filtros globales (provincia, fecha, producto y cadena) se aplican a las vistas que tienen esa columna. Todos los indicadores comparan el precio de lista del mismo código de barras y excluyen los comercios con datos desactualizados.
+
+| Página | Visuales | Vistas | Cómo se calcula |
+|---|---|---|---|
+| ¿Qué cadena es más barata? | Barras por cadena, última fecha de datos, cantidad de cadenas comparadas | `vw_indice_precio_cadena` | Para cada producto, precio de la cadena ÷ precio promedio del mercado (productos con 3 o más cadenas); se promedia por cadena. 1,00 = promedio. Solo cadenas con 100 productos o más |
+| Evolución de un producto | Líneas por cadena y tabla de dispersión | `vw_precio_cadena_producto_dia`, `vw_dispersion_producto` | Precio de lista promedio de la cadena entre sus sucursales, por día. Brecha = precio máximo ÷ precio mínimo − 1 entre cadenas |
+| Variación de precios | Top 10 y tabla por producto | `vw_variacion_producto` | Precio del último día ÷ precio del primer día − 1, por cadena (con datos); promedio entre cadenas. Solo productos con 3 o más cadenas |
+| Cobertura y calidad | Matriz cadena × día, contadores y tabla de reglas | `vw_cobertura_diaria`, `vw_calidad_ultima_ejecucion` | Sucursales con precios por cadena y día (en rojo, cero). Resultado de las 29 reglas de la última ejecución |
+
+**Cómo leerlo**
+- En la página de evolución hay que elegir un producto: sin selección, las curvas promedian productos distintos.
+- El período es corto (del 23/11 al 02/12/2026): las variaciones son de corto plazo, no una inflación.
+- Las cadenas con menos de 100 productos de la canasta (estaciones de servicio, farmacias) no se comparan.
+- Hay descripciones de producto repetidas para códigos de barras distintos (por ejemplo «GASEO COLA» corresponde a más de un envase): el filtro por producto usa la descripción y puede mezclar envases. Mejora: filtrar por descripción más código de barras.
+- Un cero en la matriz de cobertura significa que la cadena no publicó ese día, no que haya cerrado.
+
+## 15. Limitaciones y posibles mejoras
 
 - La ingesta depende de que la PC local esté encendida y con internet. Mejora: moverla a una máquina o servicio siempre activo.
 - Las cuotas de cómputo de Free Edition limitan el volumen y la frecuencia.
