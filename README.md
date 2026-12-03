@@ -28,7 +28,7 @@ Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere
 
 ## 3. Arquitectura
 
-![Arquitectura del pipeline](docs/arquitectura.png)
+![Arquitectura del pipeline](docs/evidencias/arquitectura.png)
 
 ```
 PC local (tarea programada a diario)
