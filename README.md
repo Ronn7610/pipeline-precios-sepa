@@ -10,11 +10,13 @@ Proyecto final · Data Engineering · Databricks (Free Edition)
 
 Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere **todos los días** los precios publicados por el sistema SEPA (Sistema Electrónico de Publicidad de Precios Argentinos), los limpia, los modela dimensionalmente y los expone en un dashboard para comparar los precios de una canasta fija de productos entre cadenas y a lo largo del tiempo.
 
-### Preguntas de negocio *(borrador, a confirmar)*
+### Preguntas de negocio y dónde se responden
 
-- ¿Cómo evoluciona día a día el precio de la canasta en CABA y Buenos Aires?
-- ¿Qué cadena ofrece el menor precio para el mismo producto (mismo código de barras)?
-- ¿Qué productos tuvieron la mayor variación de precio y cuánto difieren entre cadenas?
+| Pregunta | Dónde se responde en el dashboard |
+|---|---|
+| ¿Cómo evoluciona día a día el precio de la canasta en CABA y Buenos Aires? | Página «Evolución de la canasta»: índice con base 100 en el primer día, por provincia y por cadena |
+| ¿Qué cadena ofrece el menor precio para el mismo producto? | Página «¿Qué cadena es más barata?» (todas las cadenas) y, para un producto puntual, la tabla de dispersión de «Evolución de un producto» (columna `cadena_mas_barata`) |
+| ¿Qué productos tuvieron la mayor variación de precio y cuánto difieren entre cadenas? | Páginas «Variación de precios» (mayores subas y bajas) y «Evolución de un producto» (brecha entre cadenas) |
 
 ## 2. Fuente de datos
 
@@ -164,6 +166,7 @@ Esquema en estrella. **Granularidad de `fact_precio`:** una fila por producto, s
 | `vw_variacion_producto` | ¿Qué productos variaron más? | Precio del último día ÷ precio del primer día − 1, por cadena, promediado entre cadenas |
 | `vw_dispersion_producto` | ¿Cuánto difieren entre cadenas? | Precio máximo ÷ precio mínimo − 1 |
 | `vw_cobertura_diaria` | ¿Qué cadenas publicaron cada día? | Sucursales y precios por cadena y fecha, con ceros en las ausencias |
+| `vw_indice_canasta_cadena` y `vw_indice_canasta` | ¿Cómo evoluciona el precio de la canasta? | Cada combinación cadena-producto se divide por su precio del primer día; se promedia por cadena (índice con base 100) y luego entre cadenas. Solo entran las combinaciones con precio todos los días y las cadenas con 100 productos o más |
 
 ## 11. Calidad de datos: hallazgos y reglas aplicadas en Silver
 
@@ -214,6 +217,7 @@ Dashboard de Databricks AI/BI («Precios SEPA · CABA y Buenos Aires») conectad
 | Página | Visuales | Vistas | Cómo se calcula |
 |---|---|---|---|
 | ¿Qué cadena es más barata? | Barras por cadena, última fecha de datos, cantidad de cadenas comparadas | `vw_indice_precio_cadena` | Para cada producto, precio de la cadena ÷ precio promedio del mercado (productos con 3 o más cadenas); se promedia por cadena. 1,00 = promedio. Solo cadenas con 100 productos o más |
+| Evolución de la canasta | Líneas del índice por provincia y por cadena, variación acumulada | `vw_indice_canasta`, `vw_indice_canasta_cadena` | Índice con base 100 en el primer día: promedio de (precio de hoy ÷ precio del primer día) de cada cadena-producto con precio todos los días; luego promedio entre cadenas con 100 productos o más |
 | Evolución de un producto | Líneas por cadena y tabla de dispersión | `vw_precio_cadena_producto_dia`, `vw_dispersion_producto` | Precio de lista promedio de la cadena entre sus sucursales, por día. Brecha = precio máximo ÷ precio mínimo − 1 entre cadenas |
 | Variación de precios | Top 10 y tabla por producto | `vw_variacion_producto` | Precio del último día ÷ precio del primer día − 1, por cadena (con datos); promedio entre cadenas. Solo productos con 3 o más cadenas |
 | Cobertura y calidad | Matriz cadena × día, contadores y tabla de reglas | `vw_cobertura_diaria`, `vw_calidad_ultima_ejecucion` | Sucursales con precios por cadena y día (en rojo, cero). Resultado de las 29 reglas de la última ejecución |
@@ -233,4 +237,6 @@ Dashboard de Databricks AI/BI («Precios SEPA · CABA y Buenos Aires») conectad
 - La canasta se definió por presencia en cadenas, no es una canasta básica oficial. Mejora: sumar productos de almacén por palabras clave.
 - Algunos códigos de producto vienen con ceros a la izquierda (por ejemplo, un EAN de 8 dígitos rellenado a 13). Si otra cadena informa el mismo producto con otro relleno, no se reconoce como el mismo. No se midió el alcance de este caso.
 - Las cantidades y unidades de medida no son confiables entre cadenas (se verificó con Coca-Cola 2,25 L, Cepita 1 L y Cindor 1 L). Por eso las métricas comparan el precio de lista del mismo código de barras y no el precio por kg o litro. Mejora: corregir la cantidad y la unidad de cada cadena con reglas específicas.
+- El índice de la canasta usa solo combinaciones cadena-producto con precio todos los días del período y cadenas con 100 productos o más. Con períodos largos conviene un índice encadenado (día contra día) para no ir perdiendo series.
+- Hay pocos días de historia: las variaciones son de corto plazo.
 - Cada archivo diario se reemplaza a la semana siguiente: un día que falle solo puede recuperarse durante ~7 días.

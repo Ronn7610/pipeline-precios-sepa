@@ -1,8 +1,4 @@
 # Databricks notebook source
-# /// script
-# [tool.databricks.environment]
-# environment_version = "6"
-# ///
 # MAGIC %md
 # MAGIC # 04 · Gold — modelo dimensional, SCD tipo 2 y métricas
 # MAGIC
@@ -352,6 +348,47 @@ FROM {F_}.dim_fecha d
 CROSS JOIN (SELECT * FROM {F_}.dim_comercio WHERE sk_comercio IN (SELECT DISTINCT sk_comercio FROM {F_}.fact_precio)) c
 LEFT JOIN obs o ON o.fecha = d.fecha AND o.sk_comercio = c.sk_comercio
 """)
+# M5) ¿Cómo evoluciona el precio de la CANASTA? Índice con base 100 en la primera fecha.
+# Solo entran las combinaciones cadena-producto con precio todos los días del período y las cadenas con 100 productos o más,
+# para que el índice no se mueva porque una cadena haya faltado un día.
+spark.sql(f"""
+CREATE OR REPLACE VIEW {F_}.vw_indice_canasta_cadena AS
+WITH s AS (
+  SELECT fecha, provincia_codigo, provincia_nombre, cadena, id_producto, precio_prom
+  FROM {F_}.vw_precio_cadena_producto_dia
+),
+n AS (SELECT COUNT(DISTINCT fecha) AS n_fechas, MIN(fecha) AS fecha_base FROM s),
+completas AS (
+  SELECT provincia_codigo, cadena, id_producto
+  FROM s
+  GROUP BY provincia_codigo, cadena, id_producto
+  HAVING COUNT(DISTINCT fecha) = (SELECT n_fechas FROM n)
+),
+base AS (
+  SELECT s.provincia_codigo, s.cadena, s.id_producto, s.precio_prom AS precio_base
+  FROM s CROSS JOIN n
+  WHERE s.fecha = n.fecha_base
+),
+serie AS (
+  SELECT s.fecha, s.provincia_codigo, s.provincia_nombre, s.cadena, s.id_producto,
+         s.precio_prom / b.precio_base AS relativo
+  FROM s
+  JOIN completas c ON s.provincia_codigo = c.provincia_codigo AND s.cadena = c.cadena AND s.id_producto = c.id_producto
+  JOIN base b ON s.provincia_codigo = b.provincia_codigo AND s.cadena = b.cadena AND s.id_producto = b.id_producto
+)
+SELECT fecha, provincia_codigo, provincia_nombre, cadena,
+       100 * AVG(relativo) AS indice_canasta, COUNT(*) AS n_productos
+FROM serie
+GROUP BY fecha, provincia_codigo, provincia_nombre, cadena
+HAVING COUNT(*) >= 100
+""")
+spark.sql(f"""
+CREATE OR REPLACE VIEW {F_}.vw_indice_canasta AS
+SELECT fecha, provincia_codigo, provincia_nombre,
+       AVG(indice_canasta) AS indice_canasta, COUNT(DISTINCT cadena) AS n_cadenas, SUM(n_productos) AS n_series
+FROM {F_}.vw_indice_canasta_cadena
+GROUP BY fecha, provincia_codigo, provincia_nombre
+""")
 print("Vistas creadas")
 
 # COMMAND ----------
@@ -373,16 +410,3 @@ display(spark.sql(f"""
 
 print("M4 · Cobertura diaria (sucursales por cadena y fecha):")
 display(spark.sql(f"SELECT * FROM {GOLD}.vw_cobertura_diaria ORDER BY cadena, fecha"))
-
-# COMMAND ----------
-
-# MAGIC %sql
-# MAGIC SELECT id_producto, id_comercio, id_bandera, descripcion, precio_lista,
-# MAGIC        cantidad_presentacion, unidad_presentacion_std,
-# MAGIC        precio_referencia, cantidad_referencia, unidad_referencia_std,
-# MAGIC        precio_por_unidad_base
-# MAGIC FROM precios_sepa.silver.precio
-# MAGIC WHERE fecha_datos = '2026-12-01'
-# MAGIC   AND id_producto IN ('7790895000997', '7791337007253', '7790895647017')
-# MAGIC QUALIFY ROW_NUMBER() OVER (PARTITION BY id_producto, id_comercio, id_bandera ORDER BY id_sucursal) = 1
-# MAGIC ORDER BY id_producto, id_comercio, id_bandera
