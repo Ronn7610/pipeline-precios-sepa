@@ -10,13 +10,11 @@ Proyecto final · Data Engineering · Databricks (Free Edition)
 
 Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere **todos los días** los precios publicados por el sistema SEPA (Sistema Electrónico de Publicidad de Precios Argentinos), los limpia, los modela dimensionalmente y los expone en un dashboard para comparar los precios de una canasta fija de productos entre cadenas y a lo largo del tiempo.
 
-### Preguntas de negocio y dónde se responden
+### Preguntas de negocio *(borrador, a confirmar)*
 
-| Pregunta | Dónde se responde en el dashboard |
-|---|---|
-| ¿Cómo evoluciona día a día el precio de la canasta en CABA y Buenos Aires? | Página «Evolución de la canasta»: índice con base 100 en el primer día, por provincia y por cadena |
-| ¿Qué cadena ofrece el menor precio para el mismo producto? | Página «¿Qué cadena es más barata?» (todas las cadenas) y, para un producto puntual, la tabla de dispersión de «Evolución de un producto» (columna `cadena_mas_barata`) |
-| ¿Qué productos tuvieron la mayor variación de precio y cuánto difieren entre cadenas? | Páginas «Variación de precios» (mayores subas y bajas) y «Evolución de un producto» (brecha entre cadenas) |
+- ¿Cómo evoluciona día a día el precio de la canasta en CABA y Buenos Aires?
+- ¿Qué cadena ofrece el menor precio para el mismo producto (mismo código de barras)?
+- ¿Qué productos tuvieron la mayor variación de precio y cuánto difieren entre cadenas?
 
 ## 2. Fuente de datos
 
@@ -30,7 +28,7 @@ Construir un pipeline de datos completo (Bronze → Silver → Gold) que ingiere
 
 ## 3. Arquitectura
 
-![Arquitectura del pipeline](docs/arquitectura.png)
+![Arquitectura del pipeline](docs/evidencias/arquitectura.png)
 
 ```
 PC local (tarea programada a diario)
